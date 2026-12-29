@@ -128,6 +128,7 @@ export class BombMode extends Base {
       if (p.team !== T && p.team !== CT) continue;
       if (this.fresh) { p.money = 800; this.strip(p); }
       else if (!p.alive) this.strip(p);
+      p.rk = 0;
       p.kit = p.alive && p.kit;
       p.sim.inv[6] = null;
       g.spawn(p, true);
@@ -157,7 +158,7 @@ export class BombMode extends Base {
     for (const p of this.g.players.values()) if (p.team === T || p.team === CT) p.team = 3 - p.team;
     this.g.emit({ k: 'swap' });
   }
-  winRound(team, text) {
+  winRound(team, text, by, why) {
     if (this.phase !== 'live') return;
     const g = this.g, lose = 3 - team;
     this.scores[team]++;
@@ -169,7 +170,9 @@ export class BombMode extends Base {
       else if (p.team === lose) g.addMoney(p, bonus + (lose === T && this.bomb.plantedAt ? 800 : 0));
       p.action = null; p.sim.lock = 0;
     }
-    g.emit({ k: 'roundEnd', w: team, text });
+    const star = by || g.team(team).sort((a, b) => b.rk - a.rk || b.dmg - a.dmg)[0];
+    g.emit({ k: 'roundEnd', w: team, text, mvp: star?.id || 0, why: by ? why : star?.rk ? `${star.rk} öldürme` : '' });
+    for (const p of g.players.values()) if (p.alive) { const rp = g.report(p); if (rp.length) g.priv(p, { k: 'report', rp }); }
     if (this.scores[team] >= g.opts.limit) return this.finish(team, null);
     this.phase = 'after'; this.end = g.time + AFTER; this.text = text;
   }
@@ -219,7 +222,7 @@ export class BombMode extends Base {
         this.bomb.st = 'exploded';
         g.emit({ k: 'boom', x: this.bomb.x, y: this.bomb.y, z: this.bomb.z, big: 1 });
         const by = g.players.get(this.bomb.by) || null;
-        this.winRound(T, 'Bomba patladı');
+        this.winRound(T, 'Bomba patladı', by, 'Bombayı kurdu');
         g.blast(this.bomb, by, 'bomb', 380, 20);
         return;
       }
@@ -264,7 +267,7 @@ export class BombMode extends Base {
     } else {
       this.bomb.st = 'defused';
       g.addMoney(p, 300); p.score += 2;
-      this.winRound(CT, `${p.name} bombayı imha etti`);
+      this.winRound(CT, `${p.name} bombayı imha etti`, p, 'Bombayı imha etti');
     }
   }
   pickupBomb(p) { this.bomb = { st: 'carried', by: p.id }; p.sim.inv[6] = 'bomb'; this.g.priv(p, { k: 'msg', m: 'Bombayı aldın' }); }

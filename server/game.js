@@ -42,7 +42,7 @@ export class Game {
     const p = {
       id: this.nextId++, name, team, ws, bot: null, sim: newSim(), alive: false, hp: 0, armor: 0, helmet: false, kit: false,
       money: 800, k: 0, a: 0, d: 0, score: 0, level: 0, levelKills: 0, yaw: 0, pitch: 0, btn: 0, ack: 0, queue: [], credit: 0,
-      hist: [], dmgBy: new Map(), respawnAt: this.time + 0.5, protectUntil: 0, blindUntil: 0, pe: [], ping: 0, wish: null, action: null,
+      hist: [], dmgBy: new Map(), hitsBy: new Map(), dmg: 0, hs: 0, rk: 0, respawnAt: this.time + 0.5, protectUntil: 0, blindUntil: 0, pe: [], ping: 0, wish: null, action: null,
     };
     this.players.set(p.id, p);
     return p;
@@ -110,7 +110,7 @@ export class Game {
   restart() {
     this.clearField();
     for (const p of this.players.values()) {
-      Object.assign(p, { k: 0, a: 0, d: 0, score: 0, level: 0, levelKills: 0, money: 800, alive: false, respawnAt: this.time + 0.2, action: null, kit: false, armor: 0 });
+      Object.assign(p, { k: 0, a: 0, d: 0, score: 0, level: 0, levelKills: 0, dmg: 0, hs: 0, rk: 0, money: 800, alive: false, respawnAt: this.time + 0.2, action: null, kit: false, armor: 0 });
       p.sim.lock = 0; p.sim.inv = [null, null, 'knife', null, null, null, null];
     }
     this.mode = createMode(this);
@@ -148,7 +148,7 @@ export class Game {
     }
     p.sim.pb = old.pb;
     p.sim.x = x; p.sim.z = z; p.sim.y = this.floor(x, z);
-    p.alive = true; p.hp = 100; p.dmgBy.clear(); p.hist = []; p.blindUntil = 0; p.action = null; p.yaw = yaw; p.protectUntil = 0;
+    p.alive = true; p.hp = 100; p.dmgBy.clear(); p.hitsBy.clear(); p.hist = []; p.blindUntil = 0; p.action = null; p.yaw = yaw; p.protectUntil = 0;
     this.mode.onSpawn(p);
     if (this.mode.phase === 'over') p.sim.lock = 1;
     p.bot?.reset();
@@ -251,7 +251,8 @@ export class Game {
     vic.hp -= amount;
     if (att && att !== vic) {
       vic.dmgBy.set(att.id, (vic.dmgBy.get(att.id) || 0) + amount);
-      this.priv(att, { k: 'hm', h: part === 'head' ? 1 : 0, d: amount, x: vic.hp <= 0 ? 1 : 0 });
+      vic.hitsBy.set(att.id, (vic.hitsBy.get(att.id) || 0) + 1); att.dmg += amount;
+      this.priv(att, { k: 'hm', v: vic.id, h: part === 'head' ? 1 : 0, d: amount, x: vic.hp <= 0 ? 1 : 0, w: weapon });
     }
     const src = att || vic;
     this.priv(vic, { k: 'hurt', x: r2(src.sim.x), z: r2(src.sim.z), d: amount });
@@ -263,10 +264,19 @@ export class Game {
     vic.respawnAt = this.time + this.mode.respawnDelay();
     let assist = 0;
     for (const [id, d] of vic.dmgBy) if (d >= 40 && id !== att?.id) { const q = this.players.get(id); if (q) { q.a++; assist = id; if (this.def.teams) q.score++; } }
-    if (att && att !== vic) att.k++;
+    if (att && att !== vic) { att.k++; att.rk++; if (hs) att.hs++; }
     this.emit({ k: 'kill', a: att?.id || 0, v: vic.id, w: weapon, hs: hs ? 1 : 0, as: assist, x: r2(vic.sim.x), y: r2(vic.sim.y), z: r2(vic.sim.z), yw: r2(vic.yaw) });
-    this.priv(vic, { k: 'dead', by: att?.id || 0 });
+    this.priv(vic, { k: 'dead', by: att?.id || 0, w: weapon, hs: hs ? 1 : 0, hp: att && att !== vic ? att.hp : 0, rp: this.report(vic) });
     this.mode.onKill(att, vic, weapon);
+  }
+  /** Oyuncunun bu yaşamındaki hasar dökümü: [rakip, verilen, isabet, alınan, isabet] */
+  report(p) {
+    const out = [];
+    for (const e of this.players.values()) {
+      const gave = e.dmgBy.get(p.id) || 0, took = p.dmgBy.get(e.id) || 0;
+      if (e !== p && (gave || took)) out.push([e.id, gave, e.hitsBy.get(p.id) || 0, took, p.hitsBy.get(e.id) || 0]);
+    }
+    return out.sort((a, b) => b[1] + b[3] - a[1] - a[3]).slice(0, 6);
   }
   blast(pos, att, weapon, dmg, radius) {
     for (const p of [...this.players.values()]) {
@@ -458,7 +468,7 @@ export class Game {
   }
 
   board() {
-    return [...this.players.values()].map((p) => [p.id, p.name, p.team, p.ws ? 0 : 1, p.k, p.a, p.d, p.score, p.ping, p.alive ? 1 : 0, p.level]);
+    return [...this.players.values()].map((p) => [p.id, p.name, p.team, p.ws ? 0 : 1, p.k, p.a, p.d, p.score, p.ping, p.alive ? 1 : 0, p.level, p.dmg, p.hs]);
   }
   welcome(p) {
     return { t: 'welcome', id: p.id, room: this.id, opts: this.opts, map: this.map.id, time: this.time, board: this.board(), st: this.mode.state(), smokes: this.smokes };

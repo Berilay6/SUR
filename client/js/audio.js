@@ -1,5 +1,9 @@
 // Bütün sesler WebAudio ile üretilir; ses dosyası yok.
 import { settings } from './settings.js';
+
+// Ayarlardaki kanal başına ses düzeyi
+const CH = { hit: 'volHit', killed: 'volHit', headkill: 'volHit', step: 'volStep', land: 'volStep' };
+let gain = 1;
 let ctx, master, noise;
 const pos = { x: 0, y: 0, z: 0, yaw: 0 };
 
@@ -12,11 +16,12 @@ export function initAudio() {
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
-export const setVolume = () => { if (master) master.gain.value = settings.vol; };
+export const setVolume = (v = settings.vol) => { if (master) master.gain.value = v; };
 export function listener(x, y, z, yaw) { Object.assign(pos, { x, y, z, yaw }); }
 
 // at yoksa ses oyuncunun kendisindendir
 function out(vol, at, range = 40) {
+  vol *= gain;
   const g = ctx.createGain();
   if (!at) { g.gain.value = vol; g.connect(master); return g; }
   const dx = at.x - pos.x, dz = at.z - pos.z, d = Math.hypot(dx, dz);
@@ -62,6 +67,8 @@ const FX = {
   zoom() { tone(out(0.08), { len: 0.05, freq: 900, to: 1500, type: 'triangle' }); },
   hit(at, head) { const o = out(0.35); tone(o, { len: head ? 0.16 : 0.06, freq: head ? 2100 : 1100, to: head ? 1500 : 700, type: 'triangle' }); },
   killed() { const o = out(0.25); tone(o, { len: 0.1, freq: 660, type: 'triangle' }); tone(o, { t: 0.08, len: 0.18, freq: 990, type: 'triangle' }); },
+  headkill() { const o = out(0.5); tone(o, { len: 0.35, freq: 2637, to: 2600, type: 'sine' }); tone(o, { len: 0.22, freq: 3951, type: 'triangle', vol: 0.5 }); burst(o, { len: 0.05, freq: 5200, type: 'bandpass', q: 4 }); },
+  ui() { tone(out(0.06), { len: 0.03, freq: 1900, to: 1500, type: 'triangle' }); },
   hurt() { burst(out(0.5), { len: 0.12, freq: 420, to: 120 }); },
   knife(at) { const o = out(0.35, at, 14); if (o) burst(o, { len: 0.14, freq: 1200, to: 4200, type: 'bandpass', q: 1.5 }); },
   throw(at) { const o = out(0.25, at, 14); if (o) burst(o, { len: 0.18, freq: 700, to: 1700, type: 'bandpass' }); },
@@ -77,4 +84,4 @@ const FX = {
   win() { const o = out(0.22); for (const [i, f] of [392, 494, 587, 784].entries()) tone(o, { t: i * 0.13, len: 0.4, freq: f, type: 'triangle' }); },
   lose() { const o = out(0.22); for (const [i, f] of [392, 349, 294].entries()) tone(o, { t: i * 0.18, len: 0.45, freq: f, type: 'triangle' }); },
 };
-export function play(name, at, arg) { if (ctx?.state === 'running' && settings.vol > 0) FX[name](at, arg); }
+export function play(name, at, arg) { if (ctx?.state === 'running' && settings.vol > 0) { gain = settings[CH[name]] ?? 1; if (gain > 0) FX[name](at, arg); } }

@@ -13,20 +13,22 @@
 <canvas id="view"></canvas>
 
 <div id="hud" hidden>
-  <div id="blind"></div><div id="hurtfx"></div>
+  <div id="blind"></div><div id="hurtfx"></div><div id="vignette"></div>
   <div id="scope"><i></i><b></b></div>
-  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
+  <canvas id="cross" width="240" height="240"></canvas>
   <div id="hitmark"><i></i><i></i><i></i><i></i></div>
-  <div id="dirs"></div>
-  <div id="radarbox"><canvas id="radar" width="200" height="200"></canvas><div id="area"></div></div>
-  <div id="top"><span id="scT" class="t1"></span><div><b id="clock"></b><small id="round"></small></div><span id="scCT" class="t2"></span></div>
-  <div id="feed"></div>
+  <div id="dirs"></div><div id="nums"></div>
+  <div id="tl" class="z"><div id="radarbox"><canvas id="radar" width="440" height="440"></canvas></div><div id="area"></div><div id="money"></div></div>
+  <div id="top" class="z"><div id="avT" class="avs"></div><span id="scT" class="t1"></span><div id="mid"><b id="clock"></b><small id="round"></small></div><span id="scCT" class="t2"></span><div id="avCT" class="avs"></div></div>
+  <div id="feed" class="z"></div>
   <div id="banner"></div>
   <div id="hint"></div>
   <div id="action"><span></span><div><i></i></div></div>
   <div id="spec"></div>
-  <div id="vitals"><div><small>Can</small><b id="hp"></b></div><div><small>Zırh</small><b id="ar"></b></div><div id="money"></div></div>
-  <div id="ammo"><div id="slots"></div><div><b id="mag"></b><span id="res"></span></div><small id="wname"></small></div>
+  <div id="killcard"></div>
+  <div id="report"></div>
+  <div id="vitals" class="z"></div>
+  <div id="ammo" class="z"><div id="slots"></div><div id="mags"><b id="mag"></b><span id="res"></span></div></div>
   <div id="chat"><div id="chatlog"></div><input id="chatin" maxlength="120" aria-label="Sohbet mesajı" placeholder="Mesaj yaz, Enter ile gönder" hidden></div>
   <div id="net"></div>
 </div>
@@ -37,69 +39,55 @@
 <div id="teampick" class="panel" hidden>
   <h2>Takımını seç</h2>
   <div class="teams">
-    <button data-team="1" class="b1"><b>Akıncılar</b><span>Bombayı kur, bölgeyi tut</span></button>
+    <button data-team="1" class="b1"><b>Akıncılar</b><span>Bombayı kur, bölgeyi tut</span><em></em></button>
     <button data-team="0"><b>Otomatik</b><span>Eksik tarafa katıl</span></button>
-    <button data-team="2" class="b2"><b>Muhafızlar</b><span>Bölgeleri savun, bombayı imha et</span></button>
+    <button data-team="2" class="b2"><b>Muhafızlar</b><span>Bölgeleri savun, bombayı imha et</span><em></em></button>
   </div>
 </div>
 
 <div id="pause" class="panel" hidden>
-  <h2>Duraklatıldı</h2>
+  <h2>Oyun menüsü</h2>
   <p>Oyun arka planda sürüyor.</p>
   <button id="resume" class="main">Oyuna dön</button>
+  <button id="opensettings">Ayarlar</button>
   <button id="invite">Davet bağlantısını kopyala</button>
   <button id="switch">Takım değiştir</button>
-  <button id="opensettings">Ayarlar</button>
   <button id="quit">Odadan çık</button>
 </div>
 
 <div id="settings" class="panel" hidden>
-  <h2>Ayarlar</h2>
-  <label>Fare hassasiyeti <output></output><input type="range" id="s-sens" min="0.1" max="5" step="0.05"></label>
-  <label>Görüş açısı <output></output><input type="range" id="s-fov" min="60" max="100" step="1"></label>
-  <label>Ses <output></output><input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
-  <label>Grafik kalitesi
-    <select id="s-quality"><option value="0">Düşük</option><option value="1">Orta</option><option value="2">Yüksek</option></select></label>
-  <label>Nişangâh rengi
-    <select id="s-cross"><option value="#7dff8a">Yeşil</option><option value="#5ff3ff">Camgöbeği</option><option value="#ffe45c">Sarı</option><option value="#ff6bd6">Pembe</option><option value="#ffffff">Beyaz</option></select></label>
-  <button id="closesettings" class="main">Kapat</button>
+  <header><h2>Ayarlar</h2><button id="resetsettings">Bu sekmeyi sıfırla</button><button id="closesettings" class="main">Kapat</button></header>
+  <nav id="stabs" role="tablist"></nav>
+  <div id="sbody"></div>
 </div>
 
 <main id="menu">
   <header>
     <h1>SUR</h1>
+    <nav><button data-tab="play" aria-pressed="true">Oyna</button><button data-tab="make" aria-pressed="false">Oda kur</button><button data-tab="help" aria-pressed="false">Kontroller</button><button id="menusettings">Ayarlar</button></nav>
     <label>Oyuncu adı <input id="name" maxlength="16" autocomplete="off" spellcheck="false"></label>
-    <button id="menusettings">Ayarlar</button>
   </header>
-  <div class="cols">
-    <section>
-      <div class="row"><h2>Açık odalar</h2><button id="quick" class="main">Hemen oyna</button></div>
-      <div id="rooms"></div>
-      <form id="codeform"><input id="code" maxlength="5" placeholder="Oda kodu" aria-label="Oda kodu" autocomplete="off"><button>Kodla katıl</button></form>
-      <details><summary>Kontroller</summary>
-        <dl>
-          <dt>W A S D</dt><dd>Hareket</dd><dt>Boşluk</dt><dd>Zıpla</dd><dt>C</dt><dd>Çömel</dd><dt>Shift</dt><dd>Sessiz yürü</dd>
-          <dt>Sol / sağ tık</dt><dd>Ateş / dürbün, ağır bıçak, kısa atış</dd><dt>R</dt><dd>Şarjör</dd><dt>1–6, tekerlek</dt><dd>Silah seç</dd><dt>Q</dt><dd>Önceki silah</dd>
-          <dt>B</dt><dd>Satın al</dd><dt>E</dt><dd>Bomba kur / imha et, silah değiştir</dd><dt>G</dt><dd>Silahı bırak</dd><dt>Tab</dt><dd>Skor tablosu</dd><dt>T</dt><dd>Sohbet</dd>
-        </dl>
-      </details>
-    </section>
-    <section>
-      <h2>Oda kur</h2>
-      <form id="create">
-        <fieldset id="modes"><legend>Mod</legend></fieldset>
+  <section id="tab-play">
+    <h2>Hemen oyna</h2>
+    <div id="quick"></div>
+    <div class="row"><h2>Açık odalar</h2><form id="codeform"><input id="code" maxlength="5" placeholder="Oda kodu" aria-label="Oda kodu" autocomplete="off"><button>Kodla katıl</button></form></div>
+    <div id="rooms"></div>
+  </section>
+  <section id="tab-make" hidden>
+    <h2>Oda kur</h2>
+    <form id="create">
+      <fieldset id="modes"><legend>Mod</legend></fieldset>
+      <div class="two">
         <label>Oda adı <input name="rname" maxlength="28" autocomplete="off"></label>
-        <div class="two">
-          <label>Harita <select name="map"><option>Surkapı</option></select></label>
-          <label><span id="limitlabel"></span><select name="limit"></select></label>
-        </div>
-        <fieldset id="diffs"><legend>Bot zorluğu</legend></fieldset>
-        <label><span>Botlarla tamamlanacak oyuncu sayısı: <output id="fillout"></output></span><input type="range" name="fill" min="0" step="1"></label>
-        <label class="check"><input type="checkbox" name="priv"> Gizli oda (yalnızca kodla ya da bağlantıyla girilir)</label>
-        <button class="main">Odayı kur</button>
-      </form>
-    </section>
-  </div>
+        <label><span id="limitlabel"></span><select name="limit"></select></label>
+      </div>
+      <fieldset id="diffs"><legend>Bot zorluğu</legend></fieldset>
+      <label><span>Botlarla tamamlanacak oyuncu sayısı: <output id="fillout"></output></span><input type="range" name="fill" min="0" step="1"></label>
+      <label class="check"><input type="checkbox" name="priv"> Gizli oda (yalnızca kodla ya da bağlantıyla girilir)</label>
+      <button class="main">Odayı kur</button>
+    </form>
+  </section>
+  <section id="tab-help" hidden><h2>Kontroller</h2><dl id="helpkeys"></dl><p>Tuşları Ayarlar içindeki "Fare ve tuşlar" sekmesinden değiştirebilirsin.</p></section>
 </main>
 <div id="toast" role="status"></div>
 <script type="module" src="/js/main.js"></script>

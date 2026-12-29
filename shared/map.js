@@ -128,6 +128,15 @@ function build() {
   // --- Kamplar ---
   crate(36, 76, 2, 1.2); crate(38, 76.4, 1.2, 1.2); crate(60, 76.4, 1.8, 1.2); crate(48, 77, 1.4, 1.2, 'metal', 1.3);
   crate(39.6, 3.6, 1.8); crate(60.4, 3.6, 1.8, 0, 'metal', 1.4); crate(58.6, 3.4, 1.1); crate(50, 3, 1.4);
+  // --- Variller: görünümü modelden gelir, çarpışma kutusu burada ---
+  const barrel = (x, z, base = 0, model = 'barrel_03') =>
+    add(x - 0.3, base, z - 0.3, x + 0.3, base + 0.9, z + 0.3, 'metal', { prop: true, model });
+  barrel(91.2, 25.4, 1.2); barrel(90.7, 26.9, 1.2, 'barrel_01'); barrel(69, 27, 1.2, 'wine_barrel_01'); barrel(69.8, 27.3, 1.2, 'wine_barrel_01');
+  barrel(25.4, 12.9, 0); barrel(4.7, 26.9, 0, 'barrel_01'); barrel(5.5, 27.3, 0);
+  barrel(44.6, 53, 0, 'wine_barrel_01'); barrel(51.4, 33, 0); barrel(51.5, 34, 0, 'barrel_01');
+  barrel(76.6, 38, 0, 'wine_barrel_01'); barrel(87.4, 60, 0); barrel(87.5, 61, 0, 'barrel_01');
+  barrel(53.6, 41.4, 0, 'wine_barrel_01'); barrel(8.6, 65, 0); barrel(19.4, 46.6, 0, 'wine_barrel_01');
+  barrel(61.4, 75, 1.2, 'wine_barrel_01'); barrel(38.7, 5.4, 0, 'barrel_01'); barrel(61.4, 5.4, 0);
   return boxes;
 }
 
@@ -159,6 +168,14 @@ export const MAP = {
     mid: [[47, 16, 47, 40], [38, 20, 47, 26], [50, 28, 47, 34], [46, 24, 47, 40]],
   },
   lights: [[14, 3.6, 50], [14, 3.6, 61], [30, 3.6, 49], [39, 3.6, 49]],
+  // Yalnız görsel: model, x, y, z, dönüş, ölçek
+  deco: [
+    ['planter_pot_clay', 71.2, 1.2, 8.6, 0, 2.4], ['planter_pot_clay', 72.2, 1.2, 8.5, 1, 1.8], ['planter_pot_clay', 25.4, 0, 27.4, 2, 2.4], ['planter_pot_clay', 24.7, 0, 27.5, 0, 1.6],
+    ['planter_pot_clay', 45, 1.2, 77.5, 0, 2.4], ['planter_pot_clay', 55.2, 1.2, 77.4, 2, 2], ['planter_pot_clay', 42, 0, 2.5, 1, 2.4], ['planter_pot_clay', 65.5, 0, 36.5, 1, 2.2], ['planter_pot_clay', 60.5, 0, 33, 0, 2],
+    ['ammo_box', 82.1, 2.3, 16.5, 0.6, 1.3], ['ammo_box', 74.4, 2.6, 25.5, 1.9, 1.3], ['ammo_box', 22.8, 1.1, 16, 0.3, 1.3], ['ammo_box', 50.9, 1.1, 46.2, 1, 1.3], ['ammo_box', 60.4, 1.4, 3.5, 2, 1.3], ['ammo_box', 38, 2.4, 76.4, 1, 1.3],
+    ['metal_jerrycan_green', 90.8, 1.2, 15.6, 1.3, 1], ['metal_jerrycan_green', 21.8, 0, 26.9, 0.4, 1], ['metal_jerrycan_green', 81.2, 0, 64.8, 2.5, 1], ['metal_jerrycan_green', 48.9, 1.2, 77.3, 0.2, 1], ['metal_jerrycan_green', 33.4, 0, 46.6, 1.4, 1],
+    ['large_castle_door', 50, 0, 2.06, 0, 1.15], ['large_castle_door', 80, 1.2, 8.06, 0, 1.15], ['large_castle_door', 48, 1.2, 77.95, Math.PI, 1.15], ['large_castle_door', 4.06, 0, 14, Math.PI / 2, 1.15],
+  ],
   palms: [[36, 68, 1.2], [60.5, 67.5, 1.2], [85.8, 36, 0], [90.5, 9.5, 1.2], [24.5, 9.5, 0], [61, 12.8, 0], [39.2, 12.8, 0]],
 };
 // Palmiye gövdeleri mermi ve oyuncu için ince bir engel

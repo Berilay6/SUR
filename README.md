@@ -25,6 +25,10 @@ Klavye ve fare gerekir; dokunmatik ekran desteği yok.
 - Harita: Surkapı (A ve B bölgesi, orta, uzun, kısa, tünel)
 - Silahlar: 3 tabanca, 2 hafif makineli, pompalı, 4 tüfek, 2 keskin nişancı, bıçak, el/flaş/sis bombası
 - Bot zorluğu: Kolay, Orta, Zor, Uzman
+- Geri bildirim: kafa vuruşu ve çoklu öldürme bildirimi, uçan hasar sayıları, ölünce ve raunt sonunda hasar raporu
+- Ayarlar: nişangâh (önizleme, hazır biçimler, paylaşılabilir kod), fare ve tuş atamaları, silah konumu, görüntü kalitesi, ses kanalları, arayüz. Tarayıcıda saklanır
+
+Yavaş bilgisayarda Ayarlar > Görüntü > Hazır ayar kısmından Düşük seçilebilir.
 
 ## Yayına alma
 
@@ -47,4 +51,6 @@ Sunucuyu oyunculara yakın bir bölgede aç; gecikmeyi en çok bu etkiler. Odala
 - `client/`: çizim (Three.js), girdi, öngörü, HUD, ses
 - `test/`: `npm test`. Bot dengesi için `node scripts/balance.mjs <zorluk>`
 
-Yeni silah için `shared/weapons.js` (değerler) ve `client/js/models.js` (görünüm), yeni mod için `shared/constants.js` ve `server/modes.js` değişir. Harita `shared/map.js` içinde; botların yol bulma ağı ondan otomatik üretilir.
+Yeni silah için `shared/weapons.js` (değerler) ve `client/js/profiles.js` (biçim ve simge), yeni mod için `shared/constants.js` ve `server/modes.js` değişir. Harita `shared/map.js` içinde; botların yol bulma ağı ondan otomatik üretilir.
+
+Doku, model ve yazı tipi kaynakları ile lisansları: `client/assets/CREDITS.md`.

@@ -22,7 +22,7 @@ const MOUNTS = [
   ['/three/', path.join(ROOT, 'node_modules/three/build')],
   ['/', path.join(ROOT, 'client')],
 ];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream' };
 
 const zip = promisify(gzip), cache = new Map();
 async function load(file) {
@@ -45,7 +45,7 @@ const server = http.createServer(async (req, res) => {
     const c = await load(file), gz = /\bgzip\b/.test(req.headers['accept-encoding'] || ''), data = gz ? c.gz : c.data;
     res.writeHead(200, {
       'Content-Type': type, 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding', ...(gz && { 'Content-Encoding': 'gzip' }),
-      'Cache-Control': prefix.startsWith('/three') ? 'public, max-age=86400' : 'no-cache',
+      'Cache-Control': prefix.startsWith('/three') || url.startsWith('/assets/') ? 'public, max-age=86400' : 'no-cache',
     });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch (e) {
@@ -113,11 +113,12 @@ const handlers = {
     ws.lastCreate = now;
     join(ws, createRoom(m.opts && typeof m.opts === 'object' ? m.opts : {}, ws.name));
   },
-  quick(ws) {
-    const open = [...rooms.values()].filter((g) => !g.opts.priv && g.humans().length < g.def.maxPlayers)
+  quick(ws, m) {
+    const mode = Object.hasOwn(MODES, m.mode) ? m.mode : null;
+    const open = [...rooms.values()].filter((g) => !g.opts.priv && (!mode || g.opts.mode === mode) && g.humans().length < g.def.maxPlayers)
       .sort((a, b) => b.humans().length - a.humans().length)[0];
     if (!open && rooms.size >= MAX_ROOMS) return send(ws, { t: 'err', m: 'Şu an boş yer yok.' });
-    join(ws, open || createRoom({ mode: 'dm' }, ws.name));
+    join(ws, open || createRoom({ mode: mode || 'dm' }, ws.name));
   },
   join(ws, m) {
     const g = rooms.get(String(m.id || '').toUpperCase());
